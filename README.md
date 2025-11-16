@@ -38,7 +38,7 @@ composer require chisnall/postcode
 
 ## Usage - Form Validation
 
-The form validation messages can be customised using the status codes. 
+The form validation messages can be customised from the status code returned. 
 
 There is a catch-all message: `input.postcode`  
 However, it is recommended to use the status code specific messages.  
@@ -68,12 +68,14 @@ The priority in which the form messages are shown is:
 
 ## Configuration
 
-The default configuration can be overridden using ENV variables.
+The default configuration can be changed using ENV variables.
 
 You may not be legally able to provide your services to certain countries.  
-Or you ship physical goods and the shipping cost is prohibitive to certain areas.  
-In these cases you can exclude countries or areas.  
-For form validation, this is done in the global configuration.
+Or you ship physical goods and the shipping cost is prohibitive to certain areas.
+
+In these cases you can exclude countries or areas.
+
+For form validation, this is done in the global configuration though ENV variables.
 
 | ENV Variable                 | Default                             | Description                                   |
 |------------------------------|-------------------------------------|-----------------------------------------------|
@@ -86,7 +88,7 @@ For form validation, this is done in the global configuration.
 Notes
 1. If you want to test the 503 service error, set the API endpoint so it is unreachable. For example, a path in localhost.
 2. The list of countries to exclude is case-insensitive.
-3. The list of areas to exclude is case-sensitive.
+3. The list of areas to exclude is also case-insensitive.
 4. The area is the first part of the postcode. For example, `SW1A 1AA` is in the area `SW`.
 
 ## Usage - Manual
@@ -94,6 +96,8 @@ Notes
 Validation can be done manually as a facade pattern.
 
 Each facade call generates a new instance rather than reusing a cached one. 
+
+Global configuration from the ENV variables still applies when using the facade, but can be overridden using the facade methods.
 
 Basic usage:
 
@@ -115,6 +119,12 @@ These methods are available and can be chained:
 | `lookup`           | string              | Perform the postcode lookup. Do this after the other methods. |
 | `toArray`          | N/A                 | Convert result to array. Use at the end of the chain.         |
 
+For example:
+
+```
+$postcode = Postcode::forceRegex()->lookup('SW1A 1AA')->getStatus();
+```
+
 These getters are available:
 
 | Method                | Returns        | Description                       |
@@ -134,11 +144,11 @@ These getters are available:
 
 The `getResult` method returns an array with the following keys:
 
-| Key            | Type   | Description                         |
-|----------------|--------|-------------------------------------|
-| postcode       | string | The postcode in the correct format. |
-| admin_district | string | The admin (council) area.           |
-| country        | string | The country.                        |
+| Key              | Type   | Description                         |
+|------------------|--------|-------------------------------------|
+| `postcode`       | string | The postcode in the correct format. |
+| `admin_district` | string | The admin (council) area.           |
+| `country`        | string | The country.                        |
 
 The admin district is "unknown" if the regex service is used.
 
